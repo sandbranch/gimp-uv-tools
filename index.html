@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UV Tools for GIMP 3: UV island outlines, seam bleed and channel packing</title>
+<meta name="description" content="A GIMP 3 plug-in for painting textures on UV layouts: island outlines from Blender, OBJ and Blockbench, island selection, exact seam bleed, fill outside the islands, channel packing.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="UV Tools for GIMP 3">
+<meta property="og:description" content="Import a UV layout as island outlines, select an island, bleed the seams and pack channels, with the numbers kept as they are.">
+<meta property="og:url" content="https://sandbranch.github.io/gimp-uv-tools/">
+<meta property="og:image" content="https://sandbranch.github.io/gimp-uv-tools/img/outline.png">
+<meta property="og:image:alt" content="The UV islands of a model as outlines only, without the internal edges of every face">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="kin" aria-label="Related sandbranch tools">
+  <span class="kin-label">sandbranch for 3D and game artists</span>
+  <a href="https://sandbranch.github.io/gimp-blender-link/">GIMP Link for Blender</a>
+  <a href="./" aria-current="page">UV Tools</a>
+  <a href="https://sandbranch.github.io/gimp-tileset-export/">Tileset Export</a>
+</nav>
+
+<header class="sheet-head">
+  <p class="coord">u 0 &middot; v 1</p>
+  <h1><span class="island">UV Tools</span> <span class="for">for GIMP 3</span></h1>
+  <p class="lede">A GIMP 3 plug-in for painting textures on UV layouts. It reads the UV
+  layout of a model, from Blender's SVG, an OBJ file or a Blockbench project,
+  and gives you the islands in GIMP: as outlines, as paths, as a channel,
+  and as the edge the seam bleed spreads out from.</p>
+  <p class="meta">GPL-3.0-or-later &middot; Python, no numpy &middot; tested with GIMP 3.2.8, Blender 5.2, Blockbench</p>
+</header>
+
+<main>
+
+<section class="pair" aria-label="Every edge against the island outline">
+  <figure class="uv">
+    <img src="img/edges.png" width="384" height="384" alt="Blender's UV export: every edge of every face, a dense grid inside each island">
+    <figcaption><span class="tag">before</span> Every edge, as Blender's UV export draws it</figcaption>
+  </figure>
+  <figure class="uv">
+    <img src="img/outline.png" width="384" height="384" alt="The same layout as UV Tools imports it: only the outer boundary of each island and its holes">
+    <figcaption><span class="tag">after</span> UV Tools' island outline: the boundary of each island and its holes, nothing inside</figcaption>
+  </figure>
+</section>
+
+<div class="cols">
+
+<section class="tool" id="import">
+  <p class="margin"><code>plug-in-uv-tools-import</code><br>Image &gt; UV Tools</p>
+  <div class="body">
+    <h2><span class="island i1">Import UV Layout</span></h2>
+    <p>Choose the layout file. Its 0..1 square is stretched over the whole image,
+    so make the image the size of the texture first (UV Tools says so when the
+    shapes do not match). You get:</p>
+    <ul>
+      <li><b>UV Islands</b> (path, shown): the outer boundary of each island and its holes, no internal edges;</li>
+      <li><b>UV Island 1 ... N</b> (paths, hidden): one per island;</li>
+      <li><b>UV Islands</b> (channel): all islands as a mask;</li>
+      <li>optional: <b>UV Edges</b> (every face edge), <b>UV Island IDs</b> (a colour per island, for Fuzzy Select), <b>UV Outline</b> (drawn into a layer in a colour you choose).</li>
+    </ul>
+    <p><b>Flip V</b> mirrors the layout for UVs made with V pointing down;
+    <b>Material or texture</b> takes the faces of one OBJ material or one
+    Blockbench texture; <b>UDIM tile</b> picks an OBJ tile (1001 is 0..1).</p>
+    <figure class="shot">
+      <a href="img/import-dialog.png"><img src="img/import-dialog.png" width="890" height="720" loading="lazy"
+        alt="The Import UV Layout dialog in GIMP: layout file, island outline path, one path per island, all edges path, islands channel, island IDs layer, outline layer and colour, Flip V, material or texture, UDIM tile"></a>
+    </figure>
+    <p class="note">Islands are found from the layout itself: faces that share an
+    edge are one island. Islands that only touch at a corner stay two, stacked
+    mirrored copies and overlapping islands stay separate, and Blockbench's box
+    UV, where edges meet only in part, is joined.</p>
+  </div>
+</section>
+
+<section class="tool" id="select">
+  <p class="margin"><code>plug-in-uv-tools-select-islands</code><br>Select &gt; Select UV Islands</p>
+  <div class="body">
+    <h2><span class="island i2">Select UV Islands</span></h2>
+    <div class="side">
+      <figure class="uv small">
+        <img src="img/island-selected.png" width="360" height="360" loading="lazy"
+             alt="A texture with the island outlines in red and one island selected with marching ants">
+      </figure>
+      <div>
+        <p>GIMP does not tell a plug-in where you clicked, so you point with the
+        selection: drag a small rectangle over an island, then <b>Select &gt;
+        Select UV Islands</b>. It takes the islands the selection
+        <b>touches</b>, the one at its <b>centre</b>, one by <b>number</b>, or
+        <b>all</b>; and replaces, adds to, subtracts from or intersects the
+        selection.</p>
+        <p>Give it a keyboard shortcut and selecting an island is a small drag
+        and a key.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tool" id="bleed">
+  <p class="margin"><code>plug-in-uv-tools-seam-bleed</code><br>radius 1 to 100 px</p>
+  <div class="body">
+    <h2><span class="island i3">Seam Bleed</span></h2>
+    <p>Spreads the islands' pixels outward by the given number of pixels: every
+    pixel outside the islands within that distance gets the exact value of its
+    nearest island pixel, all four channels. Island pixels and pixels farther
+    away do not change.</p>
+
+    <figure class="compare" id="cmp">
+      <div class="cmp-frame">
+        <img src="img/bleed-before.png" width="256" height="256" alt="Before: coloured UV islands on black">
+        <div class="cmp-after" style="width:50%">
+          <img src="img/bleed-after.png" width="256" height="256" alt="After: the same islands, each colour spread 8 pixels outward">
+        </div>
+        <span class="cmp-line" style="left:50%"></span>
+      </div>
+      <label class="cmp-ctl">
+        <span>before</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Move between before and after">
+        <span>after, 8 pixels</span>
+      </label>
+      <noscript><p class="note">Left of the line, after; right, before.</p></noscript>
+    </figure>
+
+    <p>It is exact at 8 and 16 bit, half and float (colour and data maps,
+    straight alpha, colour under alpha 0 kept), and about 4 seconds for a
+    4096 x 4096 texture with 16 pixels. The islands come from the UV Islands
+    channel, the selection, or the layer's alpha.</p>
+    <p class="note">How: the classic separable exact nearest-point transform,
+    built from plain GEGL operations driven from Python, so it runs in GEGL's
+    threaded C. The details, and the GEGL facts it rests on, are in
+    <a href="https://github.com/sandbranch/gimp-uv-tools/blob/main/docs/dilation.md">docs/dilation.md</a>.</p>
+  </div>
+</section>
+
+<section class="tool" id="fill">
+  <p class="margin"><code>plug-in-uv-tools-fill-outside</code></p>
+  <div class="body">
+    <h2><span class="island i4">Fill Outside Islands</span></h2>
+    <p>Fills everything outside the islands with a colour, or makes it
+    transparent. <b>Colour as stored numbers</b> is for data maps in a linear
+    image: #8080ff then stores 0.502, 0.502, 1 (a flat normal), where GIMP
+    would otherwise convert the colour to linear light and store 0.216, 0.216, 1.</p>
+  </div>
+</section>
+
+<section class="tool" id="pack">
+  <p class="margin"><code>plug-in-uv-tools-pack-channels</code><br><code>plug-in-uv-tools-unpack-channels</code></p>
+  <div class="body">
+    <h2><span class="island i5">Pack and Unpack Channels</span></h2>
+    <p><b>Pack Channels</b> makes a new layer whose red, green and blue (and
+    optionally alpha) are the numbers of the chosen layers, for example
+    occlusion, roughness and metallic. With three or four layers selected, the
+    dialog starts with them in the order GIMP passes them; check before OK.
+    <b>Unpack Channels</b> adds a grey layer for each channel of the active layer.</p>
+    <figure class="shot">
+      <a href="img/pack-dialog.png"><img src="img/pack-dialog.png" width="890" height="720" loading="lazy"
+        alt="The Pack Channels dialog in GIMP: red, green, blue and alpha from layers, which channel of each layer to take, and the new layer's name"></a>
+    </figure>
+  </div>
+</section>
+
+<section class="tool" id="numbers">
+  <p class="margin">8, 16, 32 bit, half, float<br>linear or perceptual</p>
+  <div class="body">
+    <h2>Numbers, not colours</h2>
+    <p>UV Tools reads and writes pixels in the format that matches how GIMP
+    stores the image, so the numbers go through unchanged: packing copies each
+    number as it is, seam bleed copies whole pixels. Nothing converts a data
+    map. One thing to know: GIMP's own Image &gt; Precision does change a data
+    map's numbers, since it treats them as colours; keep a data map at the
+    precision of the file you load and save.</p>
+  </div>
+</section>
+
+<section class="tool" id="sources">
+  <p class="margin">.svg &middot; .obj &middot; .bbmodel</p>
+  <div class="body">
+    <h2>Where the layout comes from</h2>
+    <dl class="src">
+      <dt>Blender</dt>
+      <dd>In the UV Editor, <b>UV &gt; Export UV Layout</b>, format SVG, with
+      <b>All UVs</b> on, at any size. For UDIM textures, export the tiles and
+      import each tile into its tile's image. Or export the model as OBJ with UV
+      coordinates.</dd>
+      <dt>Blockbench</dt>
+      <dd>Blockbench does not export UV layouts as SVG, so import the project
+      file itself (<code>.bbmodel</code>): UV Tools reads the UV rectangles of cube
+      faces (box UV and per-face UV) and the UVs of mesh faces, at the project's
+      UV size. Or export an OBJ.</dd>
+      <dt>Anything else</dt>
+      <dd>OBJ: Maya, Substance and most other 3D programs write it.</dd>
+      <dt><a href="https://sandbranch.github.io/gimp-blender-link/">GIMP Link for Blender</a></dt>
+      <dd>Run UV Tools on GIMP Link's images: Import UV Layout with the
+      <code>islands-1001.svg</code> (or <code>uv-1001.svg</code>) next to the XCF.
+      How GIMP Link would call UV Tools by itself is written down in
+      <a href="https://github.com/sandbranch/gimp-uv-tools/blob/main/docs/blender-link.md">docs/blender-link.md</a>.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="tool" id="get">
+  <p class="margin">GIMP 3.2<br>with Python</p>
+  <div class="body">
+    <h2><span class="island i6">Get it</span></h2>
+    <p class="status"><b>Release status:</b> the first release, 0.1.0, is
+    prepared but not published yet. Until it is, take the plug-in straight from
+    the repository; there is nothing to build.</p>
+<pre><code>git clone https://github.com/sandbranch/gimp-uv-tools
+mkdir -p ~/.config/GIMP/3.2/plug-ins
+cp -r gimp-uv-tools/uv-tools ~/.config/GIMP/3.2/plug-ins/
+chmod +x ~/.config/GIMP/3.2/plug-ins/uv-tools/uv-tools.py</code></pre>
+    <p>Then restart GIMP. You should have <code>plug-ins/uv-tools/uv-tools.py</code>
+    with its three companion <code>.py</code> files. Other systems' plug-in folders:</p>
+    <ul class="paths">
+      <li>Windows <code>%APPDATA%\GIMP\3.2\plug-ins\</code></li>
+      <li>macOS <code>~/Library/Application Support/GIMP/3.2/plug-ins/</code></li>
+    </ul>
+    <p class="note">Needs GIMP 3 with its Python support (on Debian and Ubuntu,
+    <code>sudo apt install gimp</code> brings it). No other packages, no numpy.
+    Tested on Linux with GIMP 3.2.8; Windows and macOS were not tried.</p>
+  </div>
+</section>
+
+<section class="tool" id="limits">
+  <p class="margin">limits</p>
+  <div class="body">
+    <h2>Limits</h2>
+    <ul>
+      <li>The layout covers the image's 0..1; UVs outside it fall outside the image (import the UDIM tile you need).</li>
+      <li>In an SVG, islands lying exactly on top of each other with the same winding are told apart only by the order of their faces in the file. GIMP Link's islands file names its islands and has no such limit.</li>
+      <li>SVG curves are flattened (UV edges are straight); open lines are ignored.</li>
+      <li>Seam bleed: up to 100 pixels; 32-bit integer and double images are exact to float precision only.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="tool" id="credits">
+  <p class="margin">lineage</p>
+  <div class="body">
+    <h2>Credits</h2>
+    <p>Written from scratch. To learn their file formats, Blender's UV exporter
+    (<a href="https://github.com/blender/blender/tree/main/scripts/addons_core/io_mesh_uv_layout"><code>io_mesh_uv_layout</code></a>)
+    and <a href="https://github.com/JannisX11/blockbench">Blockbench</a>'s source
+    (GPL-3.0) were read; no code was copied. Seam bleed is a separable exact nearest-point transform, as in
+    Felzenszwalb and Huttenlocher's distance transform, put together from GEGL
+    operations. Every tool and every pixel is checked by one command,
+    <code>tests/run.sh</code>, against Blender's own layouts and a brute-force reference.</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="foot">
+  <p><b>UV Tools for GIMP 3</b> is free software under the
+  <a href="https://github.com/sandbranch/gimp-uv-tools/blob/main/COPYING">GNU GPL, version 3 or later</a>.</p>
+  <p><a href="https://github.com/sandbranch/gimp-uv-tools">Source on GitHub</a>
+  &middot; <a href="https://github.com/sandbranch/gimp-uv-tools/issues">Issues</a>
+  &middot; <a href="https://github.com/sandbranch">More sandbranch plug-ins</a></p>
+  <p class="family">Goes well with <a href="https://sandbranch.github.io/gimp-blender-link/">GIMP Link for Blender</a>
+  and <a href="https://sandbranch.github.io/gimp-tileset-export/">Tileset Export</a>.</p>
+  <p class="coord end">u 1 &middot; v 0</p>
+</footer>
+
+<script>
+(function () {
+  var f = document.getElementById('cmp');
+  var r = f.querySelector('input'), a = f.querySelector('.cmp-after'), l = f.querySelector('.cmp-line');
+  function set() { a.style.width = r.value + '%'; l.style.left = r.value + '%'; }
+  r.addEventListener('input', set); set();
+})();
+</script>
+</body>
+</html>

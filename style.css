@@ -1,0 +1,158 @@
+/* UV Tools: a UV layout sheet. Warm grey paper and black hairlines, as
+   Blender's exported layout looks; headings are islands whose colour
+   bleeds past a dashed edge, as Seam Bleed does. */
+
+:root {
+  --paper: #d9d5ce;
+  --paper-2: #e6e3dd;
+  --ink: #17161a;
+  --ink-2: #45423f;
+  --hair: #2b2a2a;
+  --link: #8a2a1a;
+  --i1: #cdeccb;   /* the bleed image's islands */
+  --i2: #79c3d6;
+  --i3: #8fa6c2;
+  --i4: #b89ab8;
+  --i5: #a8d98f;
+  --i6: #e3c57a;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, "DejaVu Serif", Georgia, serif;
+  --mono: "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body {
+  margin: 0; color: var(--ink);
+  font: 17px/1.6 var(--serif);
+  background: var(--paper);
+}
+a { color: var(--link); text-underline-offset: 2px; }
+a:hover { color: var(--ink); }
+code, pre { font-family: var(--mono); font-size: 0.82em; }
+code { background: var(--paper-2); padding: 0 0.25em; }
+
+.kin {
+  display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; align-items: baseline;
+  padding: 0.5rem 1.25rem; font: 12px/1.5 var(--mono);
+  border-bottom: 1px solid var(--hair); background: var(--paper-2);
+}
+.kin-label { color: var(--ink-2); }
+.kin a { color: var(--ink); text-decoration: none; }
+.kin a:hover { text-decoration: underline; }
+.kin a[aria-current] { font-weight: 700; }
+.kin a[aria-current]::before { content: "\25A0\00a0"; color: #4c8a3c; }
+
+/* the 0..1 square: the page body sits in a framed sheet with corner ticks */
+.sheet-head, main, .foot { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem; }
+
+.coord { font: 11px var(--mono); color: var(--ink-2); letter-spacing: 0.08em; margin: 0; }
+.sheet-head { padding-top: 2.6rem; padding-bottom: 1.6rem; position: relative; }
+.sheet-head::before, .foot::after {
+  content: ""; position: absolute; width: 18px; height: 18px;
+  border: 0 solid var(--hair);
+}
+.sheet-head::before { left: 1.5rem; top: 1.2rem; border-left-width: 1px; border-top-width: 1px; }
+
+h1 { font-weight: 400; font-size: clamp(2.4rem, 6.4vw, 4.4rem); line-height: 1.05; margin: 1.4rem 0 1.2rem; }
+h1 .for { font-style: italic; color: var(--ink-2); font-size: 0.6em; white-space: nowrap; }
+
+/* an island: its colour bleeds past its edge (the dashed hairline) */
+.island {
+  display: inline-block; position: relative;
+  background: var(--i1);
+  padding: 0.05em 0.35em;
+  box-shadow: 0 0 0 7px var(--i1);
+  margin: 7px;
+}
+.island::after {
+  content: ""; position: absolute; inset: 0;
+  border: 1px dashed var(--hair); pointer-events: none;
+}
+h1 .island { margin-left: 7px; }
+.i2 { background: var(--i2); box-shadow: 0 0 0 7px var(--i2); }
+.i3 { background: var(--i3); box-shadow: 0 0 0 7px var(--i3); }
+.i4 { background: var(--i4); box-shadow: 0 0 0 7px var(--i4); }
+.i5 { background: var(--i5); box-shadow: 0 0 0 7px var(--i5); }
+.i6 { background: var(--i6); box-shadow: 0 0 0 7px var(--i6); }
+
+.lede { font-size: 1.2rem; max-width: 38rem; margin: 0 0 1rem; }
+.meta { font: 12px var(--mono); color: var(--ink-2); margin: 0; }
+
+/* before and after: two layout squares with 0 and 1 marked */
+.pair {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2.4rem;
+  padding: 1.4rem 0 2.6rem; border-top: 1px solid var(--hair);
+}
+.uv { margin: 0; position: relative; }
+.uv img { display: block; width: 100%; height: auto; border: 1px solid var(--hair); }
+.pair .uv::before, .pair .uv::after {
+  position: absolute; font: 10px var(--mono); color: var(--ink-2);
+}
+.pair .uv::before { content: "0,1"; left: 0; top: -1.3em; }
+.pair .uv::after { content: "1,0"; right: 0; bottom: 3.4em; transform: translateY(100%); display: none; }
+.uv figcaption { font-size: 0.95rem; padding-top: 0.5rem; }
+.tag {
+  font: 700 10px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
+  border: 1px solid var(--hair); padding: 2px 5px 1px; margin-right: 0.4rem; vertical-align: 2px;
+}
+
+/* the tools: a margin column of procedure names, a body column */
+.tool {
+  display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 2rem;
+  border-top: 1px solid var(--hair); padding: 1.6rem 0 1.8rem;
+}
+.margin { margin: 0.5rem 0 0; font: 12px/1.6 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.margin code { background: none; padding: 0; font-size: 1em; color: var(--ink); }
+.body > :first-child { margin-top: 0; }
+.body > :last-child { margin-bottom: 0; }
+h2 { font-weight: 400; font-size: 1.7rem; line-height: 1.2; margin: 0 0 0.9rem; }
+h2 .island { margin-left: 7px; }
+
+ul { padding-left: 1.2rem; }
+li { margin: 0.2rem 0; }
+.note { font-size: 0.93rem; color: var(--ink-2); }
+
+.shot { margin: 1.2rem 0; max-width: 620px; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--hair); }
+
+.side { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+.side p:first-child { margin-top: 0; }
+
+/* the seam bleed slider */
+.compare { margin: 1.4rem 0; max-width: 512px; }
+.cmp-frame { position: relative; border: 1px solid var(--hair); line-height: 0; }
+.cmp-frame img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.cmp-after { position: absolute; left: 0; top: 0; bottom: 0; overflow: hidden; }
+.cmp-after img { width: auto; height: 100%; max-width: none; }
+.cmp-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed #fff; }
+.cmp-ctl { display: flex; align-items: center; gap: 0.7rem; font: 12px var(--mono); color: var(--ink-2); margin-top: 0.5rem; }
+.cmp-ctl input { flex: 1; accent-color: #4c6e94; }
+
+pre {
+  background: var(--ink); color: #e9e6df; padding: 0.9rem 1rem; overflow-x: auto;
+  line-height: 1.55; margin: 0.8rem 0;
+}
+pre code { background: none; padding: 0; color: inherit; }
+.status { border: 1px dashed var(--hair); padding: 0.6rem 0.8rem; background: var(--paper-2); }
+.paths { list-style: none; padding: 0; font-size: 0.95rem; }
+
+.src dt { font-weight: 700; margin-top: 0.9rem; }
+.src dd { margin: 0.2rem 0 0 0; padding-left: 1rem; border-left: 1px solid var(--hair); }
+
+.foot {
+  border-top: 1px solid var(--hair); padding-top: 1.4rem; padding-bottom: 3rem;
+  font-size: 0.95rem; position: relative;
+}
+.foot p { margin: 0.3rem 0; }
+.foot::after { right: 1.5rem; bottom: 1.2rem; border-right-width: 1px; border-bottom-width: 1px; }
+.coord.end { text-align: right; margin-top: 1.2rem; padding-right: 1.8rem; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .pair { grid-template-columns: 1fr; gap: 2rem; }
+  .tool { grid-template-columns: 1fr; gap: 0.4rem; }
+  .margin { margin: 0; order: 2; }
+  .tool .body { order: 1; }
+  .side { grid-template-columns: 1fr; }
+  .side .uv { max-width: 300px; }
+}
