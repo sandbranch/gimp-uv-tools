@@ -141,6 +141,19 @@ precision in GIMP (Image > Precision) does change the numbers of a data
 map, since it treats them as colours; and for data maps, keep the image
 at the precision of the file you load and save.
 
+## Download
+
+[Release 0.1.0](https://github.com/sandbranch/gimp-uv-tools/releases/tag/v0.1.0): download
+[`gimp-uv-tools-0.1.0.zip`](https://github.com/sandbranch/gimp-uv-tools/releases/download/v0.1.0/gimp-uv-tools-0.1.0.zip) and unpack it into
+GIMP's plug-in folder, then restart GIMP:
+
+    mkdir -p ~/.config/GIMP/3.2/plug-ins
+    unzip gimp-uv-tools-0.1.0.zip -d ~/.config/GIMP/3.2/plug-ins
+
+Python only, nothing to build; GIMP 3.2 with its Python support. Checked
+with GIMP 3.2.8 on Ubuntu 26.04.1 LTS. `INSTALL.txt` in the folder has
+the Windows and macOS folders. Or install from the repository as below.
+
 ## Install
 
 Copy the folder `uv-tools` (with its four `.py` files) into GIMP's
