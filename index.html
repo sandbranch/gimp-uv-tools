@@ -203,9 +203,17 @@
   <p class="margin">GIMP 3.2<br>with Python</p>
   <div class="body">
     <h2><span class="island i6">Get it</span></h2>
-    <p class="status"><b>Release status:</b> the first release, 0.1.0, is
-    prepared but not published yet. Until it is, take the plug-in straight from
-    the repository; there is nothing to build.</p>
+    <p>Download release 0.1.0,
+    <a href="https://github.com/sandbranch/gimp-uv-tools/releases/download/v0.1.0/gimp-uv-tools-0.1.0.zip"><code>gimp-uv-tools-0.1.0.zip</code></a>
+    (<a href="https://github.com/sandbranch/gimp-uv-tools/releases/download/v0.1.0/SHA256SUMS">SHA256SUMS</a>,
+    <a href="https://github.com/sandbranch/gimp-uv-tools/releases/tag/v0.1.0">release notes</a>),
+    and unpack it into GIMP's plug-in folder:</p>
+<pre><code>mkdir -p ~/.config/GIMP/3.2/plug-ins
+unzip gimp-uv-tools-0.1.0.zip -d ~/.config/GIMP/3.2/plug-ins</code></pre>
+    <p class="status">Python only, nothing to build; GIMP 3.2 with its Python
+    support. Checked with GIMP 3.2.8 on Ubuntu 26.04.1 LTS. <code>INSTALL.txt</code>
+    in the folder has the Windows and macOS folders.</p>
+    <p>Or take the plug-in straight from the repository:</p>
 <pre><code>git clone https://github.com/sandbranch/gimp-uv-tools
 mkdir -p ~/.config/GIMP/3.2/plug-ins
 cp -r gimp-uv-tools/uv-tools ~/.config/GIMP/3.2/plug-ins/
